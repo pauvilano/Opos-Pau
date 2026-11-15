@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Opos Pau</title>
 <style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Opos Pau</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@600;700;800&display=swap">
@@ -144,6 +145,35 @@ main{padding-block:18px 120px;display:flex;flex-direction:column;gap:18px}
 canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
 @media (max-width:370px){.tile b{font-size:1.15rem}.hero h2{font-size:1.4rem}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.c-gold{background:var(--gold);--e:#B07E17;color:#3b2a05}
+.c-gold span{opacity:1}
+.rank{display:inline-block;margin:2px 0 8px;background:var(--gold);color:#3b2a05;border-radius:99px;padding:3px 11px;font-weight:800;font-size:.8rem}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
+.ach{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:2px;opacity:.55}
+.ach.on{opacity:1;border-color:var(--gold);box-shadow:0 4px 0 #E3A72F55}
+.ach .ae{font-size:1.6rem;line-height:1.2}
+.ach b{font-family:var(--display);font-size:.95rem;line-height:1.15}
+.ach small{color:var(--muted);font-weight:700;font-size:.78rem;line-height:1.3}
+.qstrip{display:flex;gap:7px;overflow-x:auto;padding:12px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.qstrip::-webkit-scrollbar{display:none}
+.qd{flex:none;width:36px;height:36px;border-radius:11px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:.85rem;color:var(--muted);position:relative}
+.qd.done{background:var(--soft);color:var(--ink);border-color:#9DB8A4}
+.qd.ok{background:var(--g);border-color:var(--g-e);color:#fff}
+.qd.bad{background:var(--red);border-color:var(--red-e);color:#fff}
+.qd.cur{outline:3px solid var(--ink);outline-offset:1px}
+.qd.fl::after{content:"";position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid #fff}
+.qtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.tool{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:6px 13px;font-weight:800;font-size:.85rem;color:var(--ink)}
+.tool.on{background:var(--gold);border-color:#B07E17;color:#3b2a05}
+.tool:disabled{opacity:.45}
+.opt.sel{background:#E4EEF7;border-color:#4A78A8;box-shadow:0 5px 0 #4A78A8}
+.opt.cut{opacity:.3;text-decoration:line-through}
+.navrow{display:flex;gap:10px;margin-top:16px}
+.navrow .btn{align-self:auto;padding:13px 16px;font-size:1.05rem}
+.navrow .arr{flex:none;width:58px;padding:13px 0;text-align:center}
+.navrow .main{flex:1}
+.newach{background:#ffffff26;border-radius:14px;padding:8px 12px;font-weight:800;margin-top:8px}
 </style>
 </head><body>
 <div id="app"></div>
@@ -1273,6 +1303,33 @@ const pick=(arr,n)=>{const a=shuffle(arr);return n?a.slice(0,n):a};
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function lvl(xp){let l=1,need=150,acc=0;while(xp>=acc+need){acc+=need;l++;need=150*l}return {l,into:xp-acc,need}}
+const TITLES=["Becari de preanalítica","Centrifugador oficial","Pipetejador de precisió","Domador de l'autoanalitzador","Caçador de bacteris","Mestre del proteïnograma","Rei de l'hemograma","Llegenda del laboratori","Plaça fixa a l'ICS"];
+const title=l=>TITLES[Math.min(l,TITLES.length)-1];
+// generador aleatori amb llavor (repte del dia)
+function seeded(str){let h=1779033703;for(const ch of str)h=Math.imul(h^ch.codePointAt(0),3432918353)>>>0;return ()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
+function dailyList(){const r=seeded("opospau-"+today());const a=Q.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,10)}
+// ================= Insígnies =================
+const ACH=[
+ ["primera","🧪","Primera extracció","Juga la primera partida",()=>S.games>=1],
+ ["combo","⚡","Reacció en cadena","Arriba al combo x3 (6 encerts seguits)",c=>c.g.maxStreak>=6],
+ ["perfecte","💎","Sense hemòlisi","Una partida de 10 o més sense cap error",c=>c.n>=10&&c.ok===c.n],
+ ["vides","❤️","Supervivent","Acaba un Quiz llampec amb les 3 vides",c=>c.g.opt.key==="quiz"&&c.g.lives===3&&c.n===c.g.list.length],
+ ["ratxa3","🔥","Constància","Juga 3 dies seguits",()=>S.days.n>=3],
+ ["ratxa7","📅","Setmana de guàrdia","Juga 7 dies seguits",()=>S.days.n>=7],
+ ["ratxa30","🏅","Mes impecable","Juga 30 dies seguits",()=>S.days.n>=30],
+ ["dom100","📗","Cent dominades","Domina 100 preguntes",()=>MAST.size>=100],
+ ["dom600","📚","Mig temari","Domina 600 preguntes",()=>MAST.size>=600],
+ ["domall","🎓","Temari dominat","Domina totes les preguntes",()=>MAST.size>=Q.length],
+ ["vf20","🌩️","Llamp","20 encerts en un Vertader o fals",c=>c.g.mode==="vf"&&c.ok>=20],
+ ["sim7","✅","Aprovat amb nota","Treu un 7 o més al Simulacre real",c=>!!c.g.opt.sim&&c.nota>=7],
+ ["sim9","🏆","Plaça assegurada","Treu un 9 o més al Simulacre real",c=>!!c.g.opt.sim&&c.nota>=9],
+ ["oficial","📜","Veterà del tribunal","Acaba un examen oficial sencer",c=>/^of/.test(c.g.opt.key||"")&&c.n>=c.g.list.length],
+ ["micro","🦠","Microbiòleg","90 % d'encerts a microbiologia (mínim 50 respostes)",()=>{const s=S.st[7];return !!s&&s.n>=50&&s.ok/s.n>=.9}],
+ ["diari7","☀️","Fidel al repte","Completa 7 reptes del dia",()=>(S.dailyN||0)>=7],
+ ["camina","🚶","Estudi caminant","Juga entre les 8 i les 10:30 del matí",()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=480&&m<=630}],
+ ["nit","🌙","Torn de nit","Juga després de les 22 h",()=>new Date().getHours()>=22]
+];
+function checkAch(c){S.ach=S.ach||{};const got=[];ACH.forEach(([id,e,n,d,f])=>{if(!S.ach[id]){let ok=false;try{ok=f(c)}catch(_){}if(ok){S.ach[id]=today();got.push([e,n])}}});return got}
 const pctT=t=>{const s=S.st[t];return s&&s.n?Math.round(100*s.ok/s.n):null};
 const mastT=t=>{const qs=Q.filter(q=>q.t==t);return [qs.filter(q=>MAST.has(q.id)).length,qs.length]};
 const IC={
@@ -1325,13 +1382,15 @@ function home(){
   const L=lvl(S.xp),err=S.wrong.length,feb=Q.filter(q=>q.k).length;
   shell(`
   <section class="hero"><span class="av">P</span><div style="flex:1;min-width:0;position:relative;z-index:1">
-    <h2>Hola, Pau</h2><div class="xpbar"><i style="width:${100*L.into/L.need}%"></i></div>
+    <h2>Hola, Pau</h2><span class="rank">${title(L.l)}</span><div class="xpbar"><i style="width:${100*L.into/L.need}%"></i></div>
     <small>Nivell ${L.l} · ${S.xp} XP · ${L.need-L.into} XP per al nivell ${L.l+1}</small></div></section>
   <div class="stats">
     <div class="stat"><b>🔥 ${S.days.n||0}</b><span>dies de ratxa</span></div>
     <div class="stat"><b>${MAST.size}</b><span>dominades de ${Q.length}</span></div>
     <div class="stat"><b>${S.games||0}</b><span>partides</span></div>
   </div>
+  ${(()=>{const done=S.daily&&S.daily.d===today();
+    return `<button class="tile wide ${done?"c-mute":"c-gold"} press" id="t-day" ${done?"disabled":""}><span class="ic" style="font-size:2.3rem;line-height:1">${done?"✅":"☀️"}</span><div><b>Repte del dia</b><br><span>${done?`Fet avui: ${S.daily.ok}/${S.daily.n}. Demà, un de nou`:"10 preguntes iguals per a tot el dia · XP doble"}</span></div></button>`})()}
   <div class="grid">
     <button class="tile c-g press" id="t-quiz"><span class="ic">${IC.bolt}</span><span class="badge mono">${S.best.quiz||0}</span><b>Quiz llampec</b><span>10 preguntes · 3 vides</span></button>
     <button class="tile c-olive press" id="t-vf"><span class="ic">${IC.check}</span><span class="badge mono">${S.best.vf||0}</span><b>Vertader o fals</b><span>60 segons</span></button>
@@ -1343,6 +1402,7 @@ function home(){
   <div class="sec"><h2>Continua pel temari</h2><span>C1-148</span></div>
   ${modCard(weakest())}
   <button class="toggle" id="go-t" style="justify-content:center;color:var(--g)">Veure els 8 mòduls →</button>`);
+  const td=$("t-day");if(td&&!td.disabled)td.onclick=()=>startQuiz("Repte del dia",dailyList(),{lives:0,daily:true,fifty:true});
   $("t-quiz").onclick=()=>startQuiz("Quiz llampec",pick(Q,10),{lives:3,key:"quiz"});
   $("t-vf").onclick=startVF; $("t-sup").onclick=()=>startQuiz("Supòsits pràctics",pick(SUP,5),{lives:3,key:"sup"});
   $("t-sim").onclick=startSim; $("t-feb").onclick=()=>startQuiz("Punts febles",pick(Q.filter(q=>q.k),10),{lives:3});
@@ -1378,12 +1438,15 @@ function perfil(){
   const L=lvl(S.xp);
   const rows=Object.keys(T).map(t=>{const p=pctT(t),[a,b]=mastT(t);
     return `<div class="rr"><span class="dot" style="background:${T[t][1]}"></span><span>${t==0?"Transversal":"T"+t+" · "+T[t][0]}<br><small class="note">${a}/${b} dominades</small></span><span class="mono" style="text-align:right;font-weight:800">${p==null?"—":p+" %"}</span><span class="flag">${p!=null&&p<70?"L":""}</span></div>`}).join("");
-  shell(`<section class="hero"><span class="av">P</span><div style="flex:1;min-width:0;position:relative;z-index:1"><h2>Pau</h2>
-    <div class="xpbar"><i style="width:${100*L.into/L.need}%"></i></div><small>Nivell ${L.l} · ${S.xp} XP en total</small></div></section>
+  const A=S.ach||{},nA=ACH.filter(a=>A[a[0]]).length;
+  shell(`<section class="hero"><span class="av">P</span><div style="flex:1;min-width:0;position:relative;z-index:1"><h2>Pau</h2><span class="rank">${title(L.l)}</span>
+    <div class="xpbar"><i style="width:${100*L.into/L.need}%"></i></div><small>Nivell ${L.l} · ${S.xp} XP en total${L.l<TITLES.length?" · següent títol: "+title(L.l+1):""}</small></div></section>
   <div class="stats"><div class="stat"><b>🔥 ${S.days.n||0}</b><span>ratxa</span></div><div class="stat"><b>${S.best.vf||0}</b><span>rècord V/F</span></div><div class="stat"><b>${S.best.quiz||0}</b><span>rècord quiz</span></div></div>
   <div class="sec"><h2>Informe de resultats</h2><span>ref. 70–100 %</span></div>
   <div class="list report">${rows}</div>
   <p class="note"><span class="flag">L</span> = per sota del 70 %: el tema està fora de rang.</p>
+  <div class="sec"><h2>Insígnies</h2><span>${nA} de ${ACH.length}</span></div>
+  <div class="achs">${ACH.map(([id,e,n,d])=>`<div class="ach ${A[id]?"on":""}"><span class="ae">${A[id]?e:"🔒"}</span><b>${n}</b><small>${d}</small></div>`).join("")}</div>
   <button class="toggle" id="snd">So en encertar i fallar<span class="sw ${S.sound?"on":""}"></span></button>
   <div class="sec"><h2>Passar el progrés</h2><span>a un altre lloc</span></div>
   <p class="note">El progrés es desa en aquest navegador. Per portar-lo a l'app instal·lada o a un altre mòbil: copia el codi aquí i enganxa'l allà.</p>
@@ -1409,44 +1472,77 @@ function gameTop(){
   const left=g.lives?`<div class="hearts">${[0,1,2].map(i=>IC.heart(i<g.lives)).join("")}</div>`:"";
   const combo=g.streak>=3?`<span class="pill combo">x${mult()} combo</span>`:"";
   const right=g.timeLeft!=null?`<span class="pill mono" id="tl">${g.mode==="vf"?Math.ceil(g.timeLeft)+" s":fmt(g.timeLeft)}</span>`:"";
-  return `<div class="gtop">${left}<span class="pill mono">${g.pts} pts</span>${combo}<span style="margin-left:auto"></span>${right}<button class="quit" id="quit">Sortir</button></div>`;
+  return `<div class="gtop">${left}<span class="pill mono">${g.blind?(g.A.length-unans(g))+"/"+g.list.length:g.pts+" pts"}</span>${combo}<span style="margin-left:auto"></span>${right}<button class="quit" id="quit">Sortir</button></div>`;
 }
 const mult=()=>1+Math.min(2,Math.floor(GM.streak/3));
 function startQuiz(name,list,opt){
   if(!list.length)return;
-  GM={mode:"mc",name,list,i:0,ok:0,ans:0,pts:0,streak:0,maxStreak:0,lives:opt.lives,miss:[],opt,timeLeft:opt.clock?105*60:(opt.sim?105*60:null),blind:!!opt.blind};
+  GM={mode:"mc",name,list,i:0,ok:0,ans:0,pts:0,streak:0,maxStreak:0,lives:opt.lives,miss:[],opt,timeLeft:(opt.clock||opt.sim)?105*60:null,blind:!!opt.blind,
+      A:list.map(()=>({pick:null,flag:false,cut:null,ord:null})),fifty:opt.blind?0:1};
   if(GM.timeLeft!=null){const t0=Date.now(),T0=GM.timeLeft;TIMER=setInterval(()=>{GM.timeLeft=T0-(Date.now()-t0)/1000;const el=$("tl");if(el)el.textContent=fmt(GM.timeLeft);if(GM.timeLeft<=0){clearInterval(TIMER);finish()}},1000)}
   askMC();
 }
-function shellGame(inner){app.innerHTML=`<main class="wrap gut" style="padding-bottom:40px">${inner}</main>`;$("quit").onclick=()=>GM.ans?finish():(clearInterval(TIMER),render());window.scrollTo(0,0)}
-function askMC(){
-  const g=GM,q=g.list[g.i];if(!q)return finish();
-  const base=q.o.map((o,j)=>({o,c:j===q.c}));const opts=q.sh?shuffle(base):base;
-  shellGame(`${gameTop()}<div class="track"><i style="width:${100*g.i/g.list.length}%"></i></div>
-  <section class="qcard"><span class="eyebrow">Pregunta ${g.i+1} de ${g.list.length}</span>${SRC(q)?`<span class="src">${SRC(q)}</span>`:""}
+function shellGame(inner,keep){const y=window.scrollY;app.innerHTML=`<main class="wrap gut" style="padding-bottom:40px">${inner}</main>`;
+  $("quit").onclick=()=>{const g=GM;const any=g.A?g.A.some(a=>a.pick!=null):g.ans;any?finish():(clearInterval(TIMER),render())};
+  window.scrollTo(0,keep?y:0)}
+const unans=g=>g.A.reduce((n,a)=>n+(a.pick==null?1:0),0);
+const isOver=g=>!!g.opt.lives&&g.lives===0;
+function nextUn(g,from){const L=g.A.length;for(let k=1;k<=L;k++){const j=(from+k)%L;if(g.A[j].pick==null&&j!==from)return j}return null}
+function ordOf(g,i){const a=g.A[i];if(!a.ord){const q=g.list[i],idx=q.o.map((_,j)=>j);a.ord=q.sh?shuffle(idx):idx}return a.ord}
+function strip(g){return `<div class="qstrip" id="qs">${g.A.map((a,j)=>{let c="qd";
+  if(a.pick!=null)c+=g.blind?" done":(a.pick===g.list[j].c?" ok":" bad");if(j===g.i)c+=" cur";if(a.flag)c+=" fl";
+  return `<button class="${c}" data-go="${j}" aria-label="Pregunta ${j+1}">${j+1}</button>`}).join("")}</div>`}
+function fbHTML(q,right,fresh){
+  const head=right?(fresh?["Molt bé!","Exacte!","Correcte!","Perfecte!"][Math.random()*4|0]:"L'has encertada"):(fresh?"No és aquesta":"L'has fallada");
+  const body=(right?"":`La correcta és: ${esc(q.o[q.c])}. `)+(q.x?esc(q.x):"");
+  return `<div class="fb ${right?"ok":"bad"}"><b>${head}</b>${body}</div>`}
+function mainBtn(g){
+  const a=g.A[g.i],u=unans(g);
+  if(g.blind)return u?[`Entregar · ${u} sense respondre`,"c-forest","submit"]:["Entregar","c-g","submit"];
+  if(isOver(g)||u===0)return ["Veure resultat","c-g","end"];
+  if(a.pick!=null)return ["Següent","c-g","next"];
+  return u>1?["Salta-la i torna-hi després","c-mute","next"]:["Acabar aquí","c-mute","end"];
+}
+function askMC(fresh,keep){
+  const g=GM,q=g.list[g.i],a=g.A[g.i],ord=ordOf(g,g.i);
+  const done=a.pick!=null,locked=(done&&!g.blind)||(!g.blind&&isOver(g)),nAns=g.A.length-unans(g),L=g.list.length;
+  const [ml,mc,mact]=mainBtn(g);
+  shellGame(`${gameTop()}<div class="track"><i style="width:${100*nAns/L}%"></i></div>${strip(g)}
+  <section class="qcard"><span class="eyebrow">Pregunta ${g.i+1} de ${L}</span>${SRC(q)?`<span class="src">${SRC(q)}</span>`:""}
   <p class="qtext">${esc(q.q)}</p>
-  <div class="opts">${opts.map((o,j)=>`<button class="opt" data-c="${o.c?1:0}"><span class="n">${j+1}</span><span>${esc(o.o)}</span></button>`).join("")}</div>
-  <div id="fb" style="display:flex;flex-direction:column;gap:14px"></div></section>`);
-  const bs=[...app.querySelectorAll(".opt")];bs.forEach(b=>b.onclick=()=>answerMC(q,b,bs));
+  <div class="opts">${ord.map((oi,j)=>{let c="opt";const cut=a.cut&&a.cut.includes(oi);
+    if(done&&!g.blind){if(oi===q.c)c+=" ok";else if(oi===a.pick)c+=" bad"}else if(g.blind&&oi===a.pick)c+=" sel";if(cut)c+=" cut";
+    return `<button class="${c}" data-oi="${oi}" ${locked||cut?"disabled":""}><span class="n">${j+1}</span><span>${esc(q.o[oi])}</span></button>`}).join("")}</div>
+  <div class="qtools"><button class="tool ${a.flag?"on":""}" id="flag">${a.flag?"★ Marcada per revisar":"☆ Marca per revisar"}</button>${g.blind?"":`<button class="tool" id="fifty" ${!g.fifty||done||locked?"disabled":""}>🧪 50/50 ${g.fifty?"· 1 comodí":"· gastat"}</button>`}</div>
+  <div id="fb" style="display:flex;flex-direction:column;gap:14px">${done&&!g.blind?fbHTML(q,a.pick===q.c,fresh):""}</div></section>
+  <div class="navrow"><button class="btn c-forest press arr" id="pv" aria-label="Anterior" ${g.i?"":"disabled"}>‹</button><button class="btn ${mc} press main" id="mn">${ml}</button><button class="btn c-forest press arr" id="nv" aria-label="Següent" ${g.i<L-1?"":"disabled"}>›</button></div>`,keep);
+  const qs=$("qs"),cur=qs.querySelector(".cur");if(cur)qs.scrollLeft=cur.offsetLeft-qs.clientWidth/2+cur.offsetWidth/2;
+  qs.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{g.i=+b.dataset.go;askMC()});
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answerMC(+b.dataset.oi));
+  $("flag").onclick=()=>{a.flag=!a.flag;askMC(false,true)};
+  const ff=$("fifty");if(ff)ff.onclick=()=>{if(!g.fifty||a.pick!=null)return;g.fifty=0;a.cut=shuffle(q.o.map((_,j)=>j).filter(j=>j!==q.c)).slice(0,Math.min(2,q.o.length-2));beep(true);askMC(false,true)};
+  $("pv").onclick=()=>{if(g.i>0){g.i--;askMC()}};
+  $("nv").onclick=()=>{if(g.i<L-1){g.i++;askMC()}};
+  const mn=$("mn");mn.onclick=()=>{
+    if(mact==="end")return finish();
+    if(mact==="submit"){const u=unans(g);if(u&&!mn.dataset.c){mn.dataset.c=1;mn.textContent=`Segur? ${u} sense respondre · toca per entregar`;return}return finish()}
+    const nx=nextUn(g,g.i);if(nx==null)return finish();g.i=nx;askMC()};
+  if(fresh){const f=$("fb");mn.focus({preventScroll:true});f.scrollIntoView({behavior:"smooth",block:"nearest"});setTimeout(()=>mn.scrollIntoView({behavior:"smooth",block:"nearest"}),60)}
 }
 function record(q,right){
   const s=S.st[q.t]||(S.st[q.t]={ok:0,n:0});s.n++;
   if(right){s.ok++;MAST.add(q.id);S.wrong=S.wrong.filter(x=>x!==q.id)}else if(!S.wrong.includes(q.id))S.wrong.push(q.id);
 }
-function answerMC(q,b,bs){
-  const g=GM,right=b.dataset.c==="1";g.ans++;record(q,right);
-  if(g.blind){if(right)g.ok++;else g.miss.push(q);g.i++;save();return g.i>=g.list.length?finish():askMC()}
-  bs.forEach(x=>{x.disabled=true;if(x.dataset.c==="1")x.classList.add("ok")});
-  if(right){g.ok++;g.streak++;g.maxStreak=Math.max(g.maxStreak,g.streak);const p=10*mult();g.pts+=p;floatTxt("+"+p);b.classList.add("pop");beep(true)}
-  else{b.classList.add("bad","shake");g.streak=0;g.miss.push(q);if(g.lives)g.lives--;beep(false)}
-  save();
-  const last=(g.opt.lives&&g.lives===0)||g.i===g.list.length-1;
-  const head=right?["Molt bé!","Exacte!","Correcte!","Perfecte!"][Math.random()*4|0]:"No és aquesta";
-  const body=(right?"":`La correcta és: ${esc(q.o[q.c])}. `)+(q.x?esc(q.x):"");
-  $("fb").innerHTML=`<div class="fb ${right?"ok":"bad"}"><b>${head}</b>${body}</div><button class="btn c-g press" id="nx">${last?"Veure resultat":"Següent"}</button>`;
-  app.querySelector(".gtop").outerHTML=gameTop();$("quit").onclick=()=>finish();
-  const nx=$("nx");nx.focus({preventScroll:true});nx.scrollIntoView({behavior:"smooth",block:"nearest"});
-  nx.onclick=()=>{if(last)return finish();g.i++;askMC()};
+function answerMC(oi){
+  const g=GM;if(!g||g.mode!=="mc")return;const q=g.list[g.i],a=g.A[g.i];
+  if(g.blind){const first=a.pick==null;a.pick=oi;
+    if(first){askMC(false,true);setTimeout(()=>{if(GM!==g)return;const nx=nextUn(g,g.i);if(nx!=null&&nx>g.i){g.i=nx;askMC()}},260)}else askMC(false,true);return}
+  if(a.pick!=null||isOver(g))return;
+  a.pick=oi;const right=oi===q.c;g.ans++;record(q,right);let p=0;
+  if(right){g.ok++;g.streak++;g.maxStreak=Math.max(g.maxStreak,g.streak);p=10*mult();g.pts+=p;beep(true)}
+  else{g.streak=0;g.miss.push(q);if(g.lives)g.lives--;beep(false)}
+  save();askMC(true,true);
+  const b=app.querySelector(`.opt[data-oi="${oi}"]`);if(b)b.classList.add(right?"pop":"shake");if(right)floatTxt("+"+p);
 }
 // ---- Vertader o fals ----
 function vfItem(){const q=VFPOOL[Math.random()*VFPOOL.length|0];const truth=Math.random()<.5;
@@ -1484,28 +1580,34 @@ function startSim(){
 // ---- Final ----
 function finish(){
   clearInterval(TIMER);const g=GM;if(!g)return render();GM=null;
+  if(g.mode==="mc"&&g.blind&&!g.graded){g.graded=1;let st=0;g.A.forEach((a,j)=>{const q=g.list[j];if(a.pick==null){g.miss.push(q);st=0;return}
+    g.ans++;const r=a.pick===q.c;record(q,r);if(r){g.ok++;st++;g.maxStreak=Math.max(g.maxStreak,st)}else{g.miss.push(q);st=0}})}
   const n=g.ans,p=Math.round(100*g.ok/Math.max(1,n));
   let pts=g.pts;if(g.blind)pts=g.ok*10;
+  if(g.opt.daily){pts*=2;if(n>=g.list.length){S.daily={d:today(),ok:g.ok,n};S.dailyN=(S.dailyN||0)+1}}
   const nota=g.opt.sim?(10*g.ok/85).toFixed(1):null;
   const before=lvl(S.xp).l;S.xp+=pts;S.games=(S.games||0)+1;
   const d=today();if(S.days.last!==d){const y=new Date(Date.now()-864e5);const yd=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();S.days.n=S.days.last===yd?(S.days.n||0)+1:1;S.days.last=d}
   let rec=false;const k=g.opt.key;
   if(k){const val=g.opt.pct?p:(g.opt.sim?+nota:pts);if(S.best[k]==null||val>S.best[k]){rec=S.best[k]!=null&&n>0;S.best[k]=val}}
   save();const L=lvl(S.xp),up=L.l>before;
+  const got=checkAch({g,n,ok:g.ok,nota:nota!=null?+nota:null});save();
   const msg=nota!=null?`Nota: ${nota} sobre 10`:p>=90?"Fora de sèrie":p>=70?"Dins de rang":p>=50?"Gairebé hi ets":"Toca repassar";
   app.innerHTML=`<main class="wrap gut" style="padding-bottom:40px">
   <section class="result"><span class="eyebrow" style="color:#fffc">${esc(g.name)}</span>
     <div class="big mono" style="margin-top:10px">${nota!=null?g.ok+"/85":g.mode==="vf"?pts:g.ok+"/"+n}</div>
     <p class="disp" style="font-size:1.3rem;margin:8px 0 0">${msg}${rec?" · nou rècord!":""}</p>
-    ${up?`<p class="chip" style="margin:10px auto 0;align-self:center">Has pujat al nivell ${L.l}</p>`:""}
+    ${up?`<p class="chip" style="margin:10px auto 0;align-self:center">Has pujat al nivell ${L.l} · ${title(L.l)}</p>`:""}
+    ${g.opt.daily?`<p class="chip" style="margin:10px auto 0;align-self:center">☀️ Repte del dia · XP doble</p>`:""}
+    ${got.map(([e,nm])=>`<div class="newach">${e} Insígnia nova: ${esc(nm)}</div>`).join("")}
     <div class="rgrid"><div><b class="mono">+${pts}</b><span>XP</span></div><div><b class="mono">${p} %</b><span>encerts</span></div><div><b class="mono">${g.maxStreak}</b><span>millor ratxa</span></div></div>
   </section>
-  <div class="row" style="margin-top:18px"><button class="btn c-g press" id="again" style="align-self:auto">Tornar a jugar</button><button class="btn c-forest press" id="home" style="align-self:auto">Inici</button></div>
+  <div class="row" style="margin-top:18px">${g.opt.daily?"":`<button class="btn c-g press" id="again" style="align-self:auto">Tornar a jugar</button>`}<button class="btn c-forest press" id="home" style="align-self:auto">Inici</button></div>
   ${g.miss.length?`<div class="sec" style="margin-top:22px"><h2>Per repassar</h2><span>${g.miss.length}</span></div><div class="list" style="margin-top:10px">${g.miss.map(q=>`<div class="li"><small>${q.t?"T"+q.t:"Transversal"}${SRC(q)?" · "+SRC(q):""}</small><div style="font-weight:800;margin-top:2px">${esc(q.q)}</div><div class="a">→ ${esc(q.o[q.c])}</div>${q.x?`<small>${esc(q.x)}</small>`:""}</div>`).join("")}</div>`:""}
   </main>`;
-  if(p>=80&&n>=5||up)confetti();
+  if(p>=80&&n>=5||up||got.length)confetti();
   $("home").onclick=()=>render();
-  $("again").onclick=()=>{
+  if($("again"))$("again").onclick=()=>{
     if(g.mode==="vf")return startVF();
     if(g.opt.sim)return startSim();
     if(g.opt.again)return startQuiz(g.name,g.opt.again(),g.opt);
@@ -1520,8 +1622,11 @@ function finish(){
 document.addEventListener("keydown",e=>{
   if(!GM)return;
   if(GM.mode==="vf"){if(/^[vV1]$/.test(e.key))answerVF(true);else if(/^[fF2]$/.test(e.key))answerVF(false);return}
-  const i="1234".indexOf(e.key);const bs=[...app.querySelectorAll(".opt:not(:disabled)")];
-  if(i>-1&&bs[i])bs[i].click();else if(e.key==="Enter"){const nx=$("nx");if(nx&&document.activeElement!==nx)nx.click()}
+  const i="1234".indexOf(e.key);const b=app.querySelectorAll(".opt")[i];
+  if(i>-1&&b&&!b.disabled)b.click();
+  else if(e.key==="ArrowLeft"){const x=$("pv");if(x&&!x.disabled)x.click()}
+  else if(e.key==="ArrowRight"){const x=$("nv");if(x&&!x.disabled)x.click()}
+  else if(e.key==="Enter"){const x=$("mn");if(x&&document.activeElement!==x){e.preventDefault();x.click()}}
 });
 render();
 
