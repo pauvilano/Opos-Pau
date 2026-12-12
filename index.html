@@ -1302,7 +1302,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const pick=(arr,n)=>{const a=shuffle(arr);return n?a.slice(0,n):a};
 function quickList(){const d=today(),nw=Q.filter(q=>!MAST.has(q.id)),ready=pick(nw.filter(q=>S.hit[q.id]&&S.hit[q.id]!==d)),
   bad=pick(nw.filter(q=>S.wrong.includes(q.id))),rest=pick(nw.filter(q=>!S.wrong.includes(q.id)&&!S.hit[q.id])),todayHit=pick(nw.filter(q=>S.hit[q.id]===d));
-  const nou=[...ready.slice(0,5),...bad.slice(0,2),...rest,...ready.slice(5),...bad.slice(2),...todayHit].slice(0,7),rep=pick(Q.filter(q=>MAST.has(q.id)),10-nou.length);
+  const nou=[...ready.slice(0,6),...bad.slice(0,3),...rest,...ready.slice(5),...bad.slice(2),...todayHit].slice(0,9),rep=pick(Q.filter(q=>MAST.has(q.id)),10-nou.length);
   const l=[...nou,...rep];return shuffle(l.length<10?[...l,...pick(Q.filter(q=>!l.includes(q)),10-l.length)]:l)}
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
