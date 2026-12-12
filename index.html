@@ -1390,7 +1390,7 @@ function home(){
     <small>Nivell ${L.l} · ${S.xp} XP · ${L.need-L.into} XP per al nivell ${L.l+1}</small></div></section>
   <div class="stats">
     <div class="stat"><b>🔥 ${S.days.n||0}</b><span>dies de ratxa</span></div>
-    <div class="stat"><b>${MAST.size}</b><span>dominades de ${Q.length}</span></div>
+    <div class="stat"><b>${MAST.size}</b><span>dominades de ${Q.length}</span>${(()=>{const n=Object.keys(S.hit).filter(id=>!MAST.has(id)).length;return n?`<span style="display:block;margin-top:4px;color:var(--g);font-weight:800">+${n} a punt de dominar</span>`:""})()}</div>
     <div class="stat"><b>${S.games||0}</b><span>partides</span></div>
   </div>
   ${(()=>{const done=S.daily&&S.daily.d===today();
