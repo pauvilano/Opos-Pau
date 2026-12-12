@@ -1285,13 +1285,13 @@ const MODCOL=["","c-g","c-teal","c-olive","c-forest","c-g","c-teal","c-olive","c
 
 // ================= Estat =================
 const KEY="analitica-c1148-v3";
-let S={xp:0,st:{},wrong:[],mastered:[],best:{},days:{last:"",n:0},sound:true,games:0};
+let S={xp:0,st:{},wrong:[],mastered:[],hit:{},best:{},days:{last:"",n:0},sound:true,games:0};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");
   if(s)S=Object.assign(S,s);
   else{const o=JSON.parse(localStorage.getItem("analitica-c1148-v2")||localStorage.getItem("analitica-c1148-v1")||"null");
     if(o){S.st=o.st||{};S.wrong=(o.wrong||[]).filter(x=>typeof x==="string");S.best.quiz=o.best||0}}
 }catch(e){}
-let MAST=new Set(S.mastered);
+let MAST=new Set(S.mastered);S.hit=S.hit||{};
 function save(){S.mastered=[...MAST];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 // ================= Utilitats =================
@@ -1300,6 +1300,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=(arr,n)=>{const a=shuffle(arr);return n?a.slice(0,n):a};
+function quickList(){const nw=Q.filter(q=>!MAST.has(q.id)),bad=pick(nw.filter(q=>S.wrong.includes(q.id))),rest=pick(nw.filter(q=>!S.wrong.includes(q.id)));
+  const nou=[...bad.slice(0,3),...rest,...bad.slice(3)].slice(0,7),rep=pick(Q.filter(q=>MAST.has(q.id)),10-nou.length);
+  const l=[...nou,...rep];return shuffle(l.length<10?[...l,...pick(Q.filter(q=>!l.includes(q)),10-l.length)]:l)}
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function lvl(xp){let l=1,need=150,acc=0;while(xp>=acc+need){acc+=need;l++;need=150*l}return {l,into:xp-acc,need}}
@@ -1403,7 +1406,7 @@ function home(){
   ${modCard(weakest())}
   <button class="toggle" id="go-t" style="justify-content:center;color:var(--g)">Veure els 8 mòduls →</button>`);
   const td=$("t-day");if(td&&!td.disabled)td.onclick=()=>startQuiz("Repte del dia",dailyList(),{lives:0,daily:true,fifty:true});
-  $("t-quiz").onclick=()=>startQuiz("Quiz llampec",pick(Q,10),{lives:3,key:"quiz"});
+  $("t-quiz").onclick=()=>startQuiz("Quiz llampec",quickList(),{lives:3,key:"quiz"});
   $("t-vf").onclick=startVF; $("t-sup").onclick=()=>startQuiz("Supòsits pràctics",pick(SUP,5),{lives:3,key:"sup"});
   $("t-sim").onclick=startSim; $("t-feb").onclick=()=>startQuiz("Punts febles",pick(Q.filter(q=>q.k),10),{lives:3});
   $("t-err").onclick=()=>startQuiz("Els meus errors",pick(Q.filter(q=>S.wrong.includes(q.id)),10),{lives:0});
@@ -1418,7 +1421,7 @@ function bindMods(){app.querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>
 function temari(){
   const tr=Q.filter(q=>q.t==0),[a]=[tr.filter(q=>MAST.has(q.id)).length];
   shell(`<div><p class="eyebrow" style="color:var(--g)">Temari específic · 8 temes</p><h1 style="font-size:2rem">Mòduls</h1>
-  <p class="note" style="margin-top:6px">Cada partida són 10 preguntes del mòdul (dels resums, dels exàmens i de pràctica), amb 3 vides. Una pregunta queda dominada quan l'encertes.</p></div>
+  <p class="note" style="margin-top:6px">Cada partida són 10 preguntes del mòdul (dels resums, dels exàmens i de pràctica), amb 3 vides. Una pregunta queda dominada quan l'encertes 2 vegades en dies diferents.</p></div>
   ${[1,2,3,4,5,6,7,8].map(modCard).join("")}
   <button class="mcard c-mute press" id="tr"><span class="eyebrow" style="color:#fffc">Temari transversal</span><h3>Legislació, ICS i prevenció</h3><span class="chip">${a} de ${tr.length} dominades · surten 3–7 per examen</span></button>`);
   bindMods(); $("tr").onclick=()=>startQuiz("Transversal",pick(tr,10),{lives:3});
@@ -1460,10 +1463,10 @@ function perfil(){
   $("imp").onclick=()=>{$("xfer").innerHTML=`<textarea id="xt" class="toggle" style="height:110px;font:600 .8rem/1.3 ui-monospace,monospace;resize:vertical" placeholder="Enganxa aquí el codi que comença per C1148:"></textarea>
     <button class="btn c-g press" id="xok" style="margin-top:10px">Carrega el progrés</button><p class="note" id="xm"></p>`;
     $("xok").onclick=()=>{try{const v=$("xt").value.trim().replace(/^C1148:/,"");const o=JSON.parse(decodeURIComponent(escape(atob(v))));
-      if(typeof o.xp!=="number")throw 0;S=Object.assign({xp:0,st:{},wrong:[],mastered:[],best:{},days:{last:"",n:0},sound:true,games:0},o);MAST=new Set(S.mastered);save();perfil();confetti()}
+      if(typeof o.xp!=="number")throw 0;S=Object.assign({xp:0,st:{},wrong:[],mastered:[],hit:{},best:{},days:{last:"",n:0},sound:true,games:0},o);MAST=new Set(S.mastered);save();perfil();confetti()}
       catch(e){$("xm").textContent="Aquest codi no és vàlid. Torna a copiar-lo sencer, començant per C1148:"}}};
   $("snd").onclick=()=>{S.sound=!S.sound;save();perfil()};
-  const r=$("reset");r.onclick=()=>{if(r.dataset.c){S={xp:0,st:{},wrong:[],mastered:[],best:{},days:{last:"",n:0},sound:S.sound,games:0};MAST=new Set();save();perfil()}else{r.dataset.c=1;r.textContent="Toca un altre cop per confirmar"}};
+  const r=$("reset");r.onclick=()=>{if(r.dataset.c){S={xp:0,st:{},wrong:[],mastered:[],hit:{},best:{},days:{last:"",n:0},sound:S.sound,games:0};MAST=new Set();save();perfil()}else{r.dataset.c=1;r.textContent="Toca un altre cop per confirmar"}};
 }
 
 // ================= Motor de joc =================
@@ -1531,7 +1534,9 @@ function askMC(fresh,keep){
 }
 function record(q,right){
   const s=S.st[q.t]||(S.st[q.t]={ok:0,n:0});s.n++;
-  if(right){s.ok++;MAST.add(q.id);S.wrong=S.wrong.filter(x=>x!==q.id)}else if(!S.wrong.includes(q.id))S.wrong.push(q.id);
+  if(right){s.ok++;S.wrong=S.wrong.filter(x=>x!==q.id);
+    if(!MAST.has(q.id)){const d=today();if(S.hit[q.id]&&S.hit[q.id]!==d){MAST.add(q.id);delete S.hit[q.id]}else S.hit[q.id]=d}}
+  else{delete S.hit[q.id];if(!S.wrong.includes(q.id))S.wrong.push(q.id)}
 }
 function answerMC(oi){
   const g=GM;if(!g||g.mode!=="mc")return;const q=g.list[g.i],a=g.A[g.i];
@@ -1611,7 +1616,7 @@ function finish(){
     if(g.mode==="vf")return startVF();
     if(g.opt.sim)return startSim();
     if(g.opt.again)return startQuiz(g.name,g.opt.again(),g.opt);
-    if(g.opt.key==="quiz")return startQuiz(g.name,pick(Q,10),g.opt);
+    if(g.opt.key==="quiz")return startQuiz(g.name,quickList(),g.opt);
     if(g.opt.key==="sup")return startQuiz(g.name,pick(SUP,5),g.opt);
     if(g.name==="Els meus errors")return startQuiz(g.name,pick(Q.filter(q=>S.wrong.includes(q.id)),10),g.opt);
     if(g.name==="Punts febles")return startQuiz(g.name,pick(Q.filter(q=>q.k),10),g.opt);
